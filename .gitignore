@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build Outputs
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+.vite/
+
+# Environment Variables & Secrets (CRITICAL for Tunnel & JWT security)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+*.cert
+*.crt
+
+# Cloudflare Tunnel Credentials (if using CLI credentials file approach)
+.cloudflared/
+cert.pem
+credentials.json
+*.cfargotunnel.com.json
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database & OS
+pgdata/
+.DS_Store
+Thumbs.db
