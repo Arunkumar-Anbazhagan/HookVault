@@ -51,8 +51,17 @@ export default async function catchRoutes(fastify: FastifyInstance) {
       }
     }
 
-    // Get the raw body buffer
-    const bodyBuffer = (request.body as Buffer) || Buffer.alloc(0);
+    // Ensure body is always a Buffer
+    let bodyBuffer: Buffer;
+    if (Buffer.isBuffer(request.body)) {
+      bodyBuffer = request.body;
+    } else if (typeof request.body === 'string') {
+      bodyBuffer = Buffer.from(request.body);
+    } else if (request.body && typeof request.body === 'object') {
+      bodyBuffer = Buffer.from(JSON.stringify(request.body));
+    } else {
+      bodyBuffer = Buffer.alloc(0);
+    }
 
     // Check body size
     if (bodyBuffer.length > config.MAX_BODY_SIZE) {

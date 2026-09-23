@@ -34,12 +34,20 @@ export class CaptureService {
       }
       const endpoint = endpointRes.rows[0];
 
+      // Ensure body is a Buffer
+      const rawBody = data.body;
+      const bodyBuffer = Buffer.isBuffer(rawBody)
+        ? rawBody
+        : typeof rawBody === 'string'
+        ? Buffer.from(rawBody)
+        : Buffer.from(JSON.stringify(rawBody || ''));
+
       // 2. Perform HMAC signature verification if configured for this bin
       let signatureStatus: string | null = null;
       let signatureDetails: any = null;
 
       if (endpoint.hmac_secret && endpoint.hmac_header) {
-        const result = verifyCustomHmac(data.body, data.headers, {
+        const result = verifyCustomHmac(bodyBuffer, data.headers, {
           secret: endpoint.hmac_secret,
           headerName: endpoint.hmac_header,
           algorithm: endpoint.hmac_algorithm || 'sha256',
@@ -61,10 +69,10 @@ export class CaptureService {
 
       const dedupeHash = senderEventId
         ? crypto.createHash('sha256').update(senderEventId).digest('hex')
-        : computeDedupeHash(data.body, timestamp);
+        : computeDedupeHash(bodyBuffer, timestamp);
 
-      const searchText = generateSearchText(data.body, data.headers['content-type'] || '');
-      const bodySize = data.body ? data.body.length : 0;
+      const searchText = generateSearchText(bodyBuffer, data.headers['content-type'] || '');
+      const bodySize = bodyBuffer.length;
       const contentType = data.headers['content-type'] || null;
       const requestId = data.id || crypto.randomUUID();
 
@@ -84,7 +92,7 @@ export class CaptureService {
           requestId, endpointId, data.method, data.path,
           JSON.stringify(data.query || {}),
           JSON.stringify(data.headers),
-          data.body,
+          bodyBuffer,
           bodySize, contentType, data.sourceIp,
           data.tlsVersion || null, data.tlsCipher || null,
           dedupeHash, senderEventId,

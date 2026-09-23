@@ -1,9 +1,15 @@
 import crypto from 'crypto';
 
-export function computeDedupeHash(body: Buffer, timestamp: number): string {
+export function computeDedupeHash(body: any, timestamp: number): string {
+  const buf = Buffer.isBuffer(body)
+    ? body
+    : typeof body === 'string'
+    ? Buffer.from(body)
+    : Buffer.from(JSON.stringify(body || ''));
+
   return crypto
     .createHash('sha256')
-    .update(body)
+    .update(buf)
     .update(timestamp.toString())
     .digest('hex');
 }
